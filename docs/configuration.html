@@ -98,6 +98,7 @@
         <tr><td><code>JANUS_REDIS_ADDR</code></td><td>localhost:6379</td><td>Redis address (rate-limit &amp; heartbeat)</td></tr>
         <tr><td><code>JANUS_AUTH_ENABLED</code></td><td>true</td><td>Enable API key authentication</td></tr>
         <tr><td><code>JANUS_MIGRATION_AUTO</code></td><td>false</td><td>Auto-run DB migrations on boot</td></tr>
+        <tr><td><code>JANUS_OUTBOX_RETENTION_DAYS</code></td><td>0</td><td>Delete delivered &amp; projected outbox rows older than N days (0 keeps every row; use ≥ 35 when Janus Enterprise is deployed)</td></tr>
         <tr><td><code>JANUS_TLS_ENABLED</code></td><td>false</td><td>Enable TLS (set with CERT_FILE / KEY_FILE / CLIENT_CA_FILE)</td></tr>
     </table>
 
@@ -108,9 +109,12 @@
 <span class="tok-c"># Then run with:</span>
 <span class="tok-d">JANUS_CONFIG_FILE</span><span class="tok-o">=</span><span class="tok-d">configs</span><span class="tok-o">/</span><span class="tok-d">janus</span><span class="tok-o">.</span><span class="tok-d">local</span><span class="tok-o">.</span><span class="tok-d">yaml</span><span class="tok-d"> </span><span class="tok-o">.</span><span class="tok-o">/</span><span class="tok-d">janus-api</span></code></pre>
     <p>The YAML mirrors the environment variables and adds structured sections for the outbox, heartbeat, and observability:</p>
-    <pre><code><span class="tok-d">server</span><span class="tok-o">:</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">http_port</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">8080</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">grpc_port</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">9090</span>
+    <pre><code>
+<span class="tok-d">queue</span><span class="tok-o">:</span>
+<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">driver</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">nats</span>
+
+<span class="tok-d">http_port</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">8080</span>
+<span class="tok-d">grpc_port</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">9090</span>
 
 <span class="tok-d">postgres</span><span class="tok-o">:</span>
 <span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">host</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">localhost</span>
@@ -121,32 +125,33 @@
 <span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">max_conns</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">20</span>
 
 <span class="tok-d">nats</span><span class="tok-o">:</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">url</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-s">&quot;nats://localhost:4222&quot;</span>
+<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">url</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-s">"nats://localhost:4222"</span>
 
-<span class="tok-d">cache</span><span class="tok-o">:</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">driver</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">redis</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">addr</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-s">&quot;localhost:6379&quot;</span>
-
-<span class="tok-d">log</span><span class="tok-o">:</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">level</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">info</span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-c"># debug | info | warn | error</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">format</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">json</span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-c"># json | text</span>
+<span class="tok-d">redis</span><span class="tok-o">:</span>
+<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">addr</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-s">"localhost:6379"</span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-c"># optional accelerator</span>
 
 <span class="tok-d">migration</span><span class="tok-o">:</span>
 <span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">auto</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">true</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">path</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">migrations</span><span class="tok-o">/</span>
+<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">path</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">migrations/</span>
 
 <span class="tok-d">outbox</span><span class="tok-o">:</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">enable</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">true</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">batch_size</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">100</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">max_retries</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">5</span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-c"># retry exhausted → dead letter queue</span>
+<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">worker_interval</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">500ms</span>
+<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">batch_size</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">50</span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-c"># tune up for high write volume</span>
+<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">lease_duration</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">60s</span>
+<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">max_attempts</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">10</span>
+<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">retention_days</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">0</span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-c"># 0 = keep forever; &gt;= 35 when Janus Enterprise is deployed</span>
 
-<span class="tok-d">observability</span><span class="tok-o">:</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">metrics</span><span class="tok-o">:</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">enabled</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">true</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">path</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-o">/</span><span class="tok-d">metrics</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">tracing</span><span class="tok-o">:</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">enabled</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">false</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">endpoint</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-s">&quot;&quot;</span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-c"># OTLP collector endpoint</span></code></pre>
+<span class="tok-d">budget</span><span class="tok-o">:</span>
+<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">rate_limit_failure_mode</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">fail-open</span>
+
+<span class="tok-d">metrics</span><span class="tok-o">:</span>
+<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">enabled</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">true</span>
+<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">path</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">/metrics</span>
+
+<span class="tok-d">tracing</span><span class="tok-o">:</span>
+<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">enabled</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">false</span>
+<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">otlp_endpoint</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-s">"localhost:4317"</span>
+</code></pre>
 
     <h3 id="config-project">Project Config (Declarative)</h3>
     <p>A second YAML file — the <strong>project config</strong> — declares your agents, budgets, and governance policies as code. It complements the server config above (connections &amp; runtime): the project file defines your <em>tenant topology</em>. Apply it with the Janus CLI:</p>

@@ -99,6 +99,7 @@
         <tr><td><code>JANUS_REDIS_ADDR</code></td><td>localhost:6379</td><td>Redis 地址（限流与心跳）</td></tr>
         <tr><td><code>JANUS_AUTH_ENABLED</code></td><td>true</td><td>开启 API 密钥认证</td></tr>
         <tr><td><code>JANUS_MIGRATION_AUTO</code></td><td>false</td><td>启动时自动执行数据库迁移</td></tr>
+        <tr><td><code>JANUS_OUTBOX_RETENTION_DAYS</code></td><td>0</td><td>删除超过 N 天的已送达且已投影的 outbox 行（0 永久保留；部署 Janus Enterprise 时 ≥ 35）</td></tr>
         <tr><td><code>JANUS_TLS_ENABLED</code></td><td>false</td><td>开启 TLS（配合 CERT_FILE / KEY_FILE / CLIENT_CA_FILE）</td></tr>
     </table>
 
@@ -109,9 +110,12 @@
 <span class="tok-c"># 然后运行：</span>
 <span class="tok-d">JANUS_CONFIG_FILE</span><span class="tok-o">=</span><span class="tok-d">configs</span><span class="tok-o">/</span><span class="tok-d">janus</span><span class="tok-o">.</span><span class="tok-d">local</span><span class="tok-o">.</span><span class="tok-d">yaml</span><span class="tok-d"> </span><span class="tok-o">.</span><span class="tok-o">/</span><span class="tok-d">janus-api</span></code></pre>
     <p>YAML 与环境变量对应，并额外提供 outbox、心跳与可观测性的结构化分段：</p>
-    <pre><code><span class="tok-d">server</span><span class="tok-o">:</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">http_port</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">8080</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">grpc_port</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">9090</span>
+    <pre><code>
+<span class="tok-d">queue</span><span class="tok-o">:</span>
+<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">driver</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">nats</span>
+
+<span class="tok-d">http_port</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">8080</span>
+<span class="tok-d">grpc_port</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">9090</span>
 
 <span class="tok-d">postgres</span><span class="tok-o">:</span>
 <span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">host</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">localhost</span>
@@ -122,32 +126,33 @@
 <span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">max_conns</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">20</span>
 
 <span class="tok-d">nats</span><span class="tok-o">:</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">url</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-s">&quot;nats://localhost:4222&quot;</span>
+<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">url</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-s">"nats://localhost:4222"</span>
 
-<span class="tok-d">cache</span><span class="tok-o">:</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">driver</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">redis</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">addr</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-s">&quot;localhost:6379&quot;</span>
-
-<span class="tok-d">log</span><span class="tok-o">:</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">level</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">info</span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-c"># debug | info | warn | error</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">format</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">json</span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-c"># json | text</span>
+<span class="tok-d">redis</span><span class="tok-o">:</span>
+<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">addr</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-s">"localhost:6379"</span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-c"># 可选加速器（限流/心跳标记）</span>
 
 <span class="tok-d">migration</span><span class="tok-o">:</span>
 <span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">auto</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">true</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">path</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">migrations</span><span class="tok-o">/</span>
+<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">path</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">migrations/</span>
 
 <span class="tok-d">outbox</span><span class="tok-o">:</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">enable</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">true</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">batch_size</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">100</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">max_retries</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">5</span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-c"># 重试耗尽 → 死信队列</span>
+<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">worker_interval</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">500ms</span>
+<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">batch_size</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">50</span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-c"># 高写入场景调大</span>
+<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">lease_duration</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">60s</span>
+<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">max_attempts</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">10</span>
+<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">retention_days</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">0</span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-c"># 0=永久保留；部署 Janus Enterprise 时 ≥ 35</span>
 
-<span class="tok-d">observability</span><span class="tok-o">:</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">metrics</span><span class="tok-o">:</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">enabled</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">true</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">path</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-o">/</span><span class="tok-d">metrics</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">tracing</span><span class="tok-o">:</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">enabled</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">false</span>
-<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">endpoint</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-s">&quot;&quot;</span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-c"># OTLP collector 地址</span></code></pre>
+<span class="tok-d">budget</span><span class="tok-o">:</span>
+<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">rate_limit_failure_mode</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">fail-open</span>
+
+<span class="tok-d">metrics</span><span class="tok-o">:</span>
+<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">enabled</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">true</span>
+<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">path</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">/metrics</span>
+
+<span class="tok-d">tracing</span><span class="tok-o">:</span>
+<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">enabled</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-d">false</span>
+<span class="tok-d"> </span><span class="tok-d"> </span><span class="tok-d">otlp_endpoint</span><span class="tok-o">:</span><span class="tok-d"> </span><span class="tok-s">"localhost:4317"</span>
+</code></pre>
 
     <h3 id="config-project">项目配置（声明式）</h3>
     <p>第二个 YAML 文件 —— <strong>项目配置</strong> —— 让你以代码形式声明 Agent、预算与治理策略。它与上面的服务端配置互补（后者管连接与运行时）：项目文件定义你的<em>租户拓扑</em>。通过 Janus CLI 应用：</p>
