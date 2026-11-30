@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Janus Enterprise — the management plane for production agent fleets</title>
+    <meta name="description" content="SSO identity, audit export to your SIEM, fleet metering and a web console on top of open-source Janus Core. Self-hosted, offline-licensed — your data never leaves your infrastructure.">
+    <link rel="icon" type="image/svg+xml" href="/assets/janus-mark.svg">
+    <link rel="stylesheet" href="/assets/style.css?v=20260731">
+    <script src="/assets/app.js?v=20260731" defer></script>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="bg-grid"></span>
+</div>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <a href="/" class="nav-logo">
+            <img src="/assets/janus-logo-dark.svg" alt="Janus" height="54">
+        </a>
+        <input type="checkbox" id="nav-toggle" class="nav-toggle">
+        <label for="nav-toggle" class="nav-toggle-label" role="button" tabindex="0" aria-controls="site-nav" aria-label="Toggle menu">
+            <span></span><span></span><span></span>
+        </label>
+        <div class="nav-links">
+            <a href="/docs/quickstart.html">Quick Start</a>
+            <a href="/docs/deployment.html">Deployment</a>
+            <a href="/docs/concepts.html">Concepts</a>
+            <a href="/docs/sdk.html">SDK</a>
+            <a href="/scenarios/code-review.html">Scenarios</a>
+            <a href="/enterprise.html">Enterprise</a>
+            <a href="https://github.com/agentium-lab/Janus" target="_blank">GitHub ↗</a>
+            <a href="/zh/enterprise.html" class="lang-switch">中文</a>
+        </div>
+    </div>
+</nav>
+
+<div class="doc-hero">
+    <span class="doc-hero-glow" aria-hidden="true"></span>
+</div>
+<div class="doc-intro">
+    <div class="breadcrumb"><a href="/">Home</a><span>›</span>Enterprise</div>
+    <span class="eyebrow">Enterprise</span>
+    <h1>Janus Enterprise</h1>
+    <p>The management plane for production agent fleets: SSO identity, audit export, fleet metering and a web console — on top of open-source Janus Core. Self-hosted, offline-licensed. Your data never leaves your infrastructure.</p>
+</div>
+<div class="doc-layout">
+    <aside class="doc-toc" id="doc-toc">
+        <div class="doc-toc-title">On this page</div>
+        <ul>
+        <li><a href="#capabilities">What you get</a>
+            <ul>
+            <li><a href="#identity">Identity &amp; access</a></li>
+            <li><a href="#audit">Audit export</a></li>
+            <li><a href="#metering">Fleet metering</a></li>
+            <li><a href="#console">Web console</a></li>
+            </ul></li>
+        <li><a href="#compliance">Compliance &amp; data sovereignty</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#get">Get Enterprise</a></li>
+        </ul>
+    </aside>
+<div class="doc-content-col">
+        <div class="doc-content">
+
+<h2 id="capabilities">What you get</h2>
+
+<h3 id="identity">Identity &amp; access</h3>
+<ul>
+<li>Single sign-on via OIDC — agents keep API keys, humans sign in through your identity provider.</li>
+<li>Role-based access control at the route level: operators, tenant admins and auditors see different consoles.</li>
+<li>Per-user API keys: every console action is attributed to the acting human in Core's audit trail, and keys rotate automatically every 7 days.</li>
+</ul>
+
+<h3 id="audit">Audit export</h3>
+<ul>
+<li>Stream the full task lifecycle to your SIEM — file or webhook sinks, resumable from a persisted cursor.</li>
+<li>Watermark hash chain: batches are sealed and verifiable, so export completeness is checkable, not assumed.</li>
+<li>Reads from NATS or PostgreSQL — no new infrastructure in the hot path.</li>
+<li>Prometheus metrics for export and delivery health.</li>
+</ul>
+
+<h3 id="metering">Fleet metering</h3>
+<ul>
+<li>A 30-day active-agent meter — the same number your license is capped on, visible in the console at all times.</li>
+<li>License tiers with a hard cap: warn at 80%, a 7-day grace past the cap, then export suspends. The data plane keeps running.</li>
+<li>A daily-peak usage history, exportable and verifiable offline — renewal quotes are based on recorded facts, not estimates.</li>
+</ul>
+
+<h3 id="console">Web console</h3>
+<ul>
+<li>Seven views: fleet overview, approvals, per-task audit timeline, usage, keys &amp; tenants, export status, artifact files.</li>
+<li>English and Chinese, role-based visibility, zero-build embedded UI — no CDN, no external asset calls.</li>
+<li>Approvals, key issuance and export diagnostics are one click away — no API wrangling for day-2 operations.</li>
+</ul>
+
+<h2 id="compliance">Compliance &amp; data sovereignty</h2>
+<ul>
+<li><strong>Offline licensing, zero phone-home.</strong> Licenses are Ed25519-signed files verified locally. The software never calls a vendor server — your agent traffic and audit data stay inside your network.</li>
+<li><strong>Aggregate-only metering.</strong> The meter counts agents and days. It never contains task content, event payloads, prompts or personal data.</li>
+<li><strong>Graceful degradation (D11).</strong> An expired license stops management-plane features; the open-source data plane keeps serving your agents untouched.</li>
+<li><strong>Verifiable renewals.</strong> The usage history is a hash-chained export — reconciliation is based on math, not trust.</li>
+</ul>
+
+<h2 id="pricing">Pricing</h2>
+<p>Annual subscription, licensed by fleet size (active agents in a 30-day window). All features in every paid tier; prices in CNY, USD shown for reference.</p>
+<table>
+    <tr><th>Tier</th><th>Fleet cap</th><th>Annual</th><th>≈ USD</th></tr>
+    <tr><td>Evaluation</td><td>≤ 10 agents</td><td>Free, 30 days, all features</td><td>—</td></tr>
+    <tr><td>Starter</td><td>≤ 25 agents</td><td>¥1,200</td><td>≈ $170</td></tr>
+    <tr><td>Pro</td><td>≤ 100 agents</td><td>¥3,600</td><td>≈ $500</td></tr>
+    <tr><td>Scale</td><td>≤ 500 agents</td><td>¥14,400</td><td>≈ $2,000</td></tr>
+    <tr><td>Unlimited</td><td>No cap</td><td>Contact us</td><td>—</td></tr>
+</table>
+<p>Renewals reconcile on the recorded peak from your usage history — you pay for the fleet you actually ran. Prices exclude taxes.</p>
+
+<h2 id="get">Get Enterprise</h2>
+<ul>
+<li><strong>GitHub Discussions</strong> — ask questions, request an evaluation license: <a href="https://github.com/agentium-lab/Janus/discussions" target="_blank">github.com/agentium-lab/Janus/discussions</a></li>
+<li><strong>WeChat</strong> — add us directly (QR code on this card).</li>
+</ul>
+<div style="display:flex;gap:24px;flex-wrap:wrap;margin:16px 0;">
+    <div style="flex:1;min-width:260px;border:1px solid rgba(148,163,184,.25);border-radius:12px;padding:20px;">
+        <h3 style="margin-top:0;">GitHub Discussions</h3>
+        <p>Public channel — evaluation licenses, deployment questions, roadmap feedback.</p>
+        <p><a class="btn" href="https://github.com/agentium-lab/Janus/discussions" target="_blank">Open Discussions ↗</a></p>
+    </div>
+    <div style="flex:1;min-width:260px;border:1px solid rgba(148,163,184,.25);border-radius:12px;padding:20px;">
+        <h3 style="margin-top:0;">WeChat</h3>
+        <p id="wechat-contact">Scan the QR code or add us by ID to request a quote or an evaluation license.</p>
+        <p><img src="/assets/wechat-qr.png" alt="WeChat QR" style="max-width:180px;" onerror="this.style.display='none';document.getElementById('wechat-contact').textContent+=' WeChat contact: coming online shortly — use GitHub Discussions meanwhile.'"></p>
+    </div>
+</div>
+<p>All features listed above are shipped in the current release. The open-source <a href="/">Janus Core</a> keeps working with or without a license.</p>
+
+        </div>
+    </div>
+</div>
+
+<footer class="site-footer">
+    <div class="footer-inner">
+        <div class="footer-cols">
+            <div class="footer-col">
+                <h4>Get started</h4>
+                <a href="/docs/quickstart.html">Quick Start</a>
+                <a href="/docs/configuration.html">Configuration</a>
+                <a href="/docs/deployment.html">Deployment</a>
+            </div>
+            <div class="footer-col">
+                <h4>Docs</h4>
+                <a href="/docs/concepts.html">Concepts</a>
+                <a href="/docs/sdk.html">SDK Guide</a>
+                <a href="/docs/api.html">API Reference</a>
+            </div>
+            <div class="footer-col">
+                <h4>Enterprise</h4>
+                <a href="/enterprise.html">Overview</a>
+                <a href="/enterprise.html#pricing">Pricing</a>
+                <a href="https://github.com/agentium-lab/Janus/discussions" target="_blank">Discussions</a>
+            </div>
+            <div class="footer-col">
+                <h4>Scenarios</h4>
+                <a href="/scenarios/code-review.html">Code Review</a>
+                <a href="/scenarios/multi-agent.html">Multi-Agent</a>
+            </div>
+            <div class="footer-col">
+                <h4>Community</h4>
+                <a href="https://github.com/agentium-lab/Janus" target="_blank">GitHub</a>
+                <a href="/zh/enterprise.html">中文</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>Janus — Keep agent collaboration reliable, governed, auditable, and recoverable in production.</p>
+        </div>
+    </div>
+</footer>
+</body>
+</html>

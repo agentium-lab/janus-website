@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Janus 企业版 — 生产环境 Agent 舰队的管理平面</title>
+    <meta name="description" content="在开源 Janus Core 之上提供 SSO 身份、审计导出、舰队计量与 Web 控制台。私有化部署、离线授权——数据不出你的基础设施。">
+    <link rel="icon" type="image/svg+xml" href="/assets/janus-mark.svg">
+    <link rel="stylesheet" href="/assets/style.css?v=20260731">
+    <script src="/assets/app.js?v=20260731" defer></script>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="bg-grid"></span>
+</div>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <a href="/" class="nav-logo">
+            <img src="/assets/janus-logo-dark.svg" alt="Janus" height="54">
+        </a>
+        <input type="checkbox" id="nav-toggle" class="nav-toggle">
+        <label for="nav-toggle" class="nav-toggle-label" role="button" tabindex="0" aria-controls="site-nav" aria-label="切换菜单">
+            <span></span><span></span><span></span>
+        </label>
+        <div class="nav-links">
+            <a href="/zh/docs/quickstart.html">快速开始</a>
+            <a href="/zh/docs/deployment.html">部署</a>
+            <a href="/zh/docs/concepts.html">概念</a>
+            <a href="/zh/docs/sdk.html">SDK</a>
+            <a href="/scenarios/code-review.html">场景</a>
+            <a href="/zh/enterprise.html">企业版</a>
+            <a href="https://github.com/agentium-lab/Janus" target="_blank">GitHub ↗</a>
+            <a href="/enterprise.html" class="lang-switch">English</a>
+        </div>
+    </div>
+</nav>
+
+<div class="doc-hero">
+    <span class="doc-hero-glow" aria-hidden="true"></span>
+</div>
+<div class="doc-intro">
+    <div class="breadcrumb"><a href="/zh/">首页</a><span>›</span>企业版</div>
+    <span class="eyebrow">企业版</span>
+    <h1>Janus 企业版</h1>
+    <p>生产环境 Agent 舰队的管理平面：SSO 身份、审计导出、舰队计量与 Web 控制台——构建于开源 Janus Core 之上。私有化部署、离线授权，数据不出你的基础设施。</p>
+</div>
+<div class="doc-layout">
+    <aside class="doc-toc" id="doc-toc">
+        <div class="doc-toc-title">本页目录</div>
+        <ul>
+        <li><a href="#capabilities">你能得到什么</a>
+            <ul>
+            <li><a href="#identity">身份与访问</a></li>
+            <li><a href="#audit">审计导出</a></li>
+            <li><a href="#metering">舰队计量</a></li>
+            <li><a href="#console">Web 控制台</a></li>
+            </ul></li>
+        <li><a href="#compliance">合规与数据主权</a></li>
+        <li><a href="#pricing">定价</a></li>
+        <li><a href="#get">获取企业版</a></li>
+        </ul>
+    </aside>
+<div class="doc-content-col">
+        <div class="doc-content">
+
+<h2 id="capabilities">你能得到什么</h2>
+
+<h3 id="identity">身份与访问</h3>
+<ul>
+<li>OIDC 单点登录——Agent 用 API 密钥，人通过你的身份提供方登录。</li>
+<li>路由级角色访问控制：操作员、租户管理员、审计员看到不同的控制台。</li>
+<li>按用户发放 API 密钥：控制台的每个动作在 Core 审计轨迹中都归属到操作的真实人类，密钥每 7 天自动轮换。</li>
+</ul>
+
+<h3 id="audit">审计导出</h3>
+<ul>
+<li>把完整任务生命周期流式送进你的 SIEM——文件或 Webhook 接收端，从持久化游标断点续传。</li>
+<li>水位哈希链：每个批次都有封存签名，导出完整性可检验，不是靠假设。</li>
+<li>读 NATS 或 PostgreSQL——热路径上不新增任何基础设施。</li>
+<li>导出与投递健康度的 Prometheus 指标。</li>
+</ul>
+
+<h3 id="metering">舰队计量</h3>
+<ul>
+<li>30 天活跃 Agent 计量——license 封顶依据的同一个数字，随时在控制台可见。</li>
+<li>License 档位硬封顶：80% 预警，超限 7 天宽限后暂停导出。数据面继续运行。</li>
+<li>每日峰值用量历史，可导出、可离线验证——续约报价基于记录的事实，不是估算。</li>
+</ul>
+
+<h3 id="console">Web 控制台</h3>
+<ul>
+<li>七个视图：舰队总览、审批、按任务的审计时间线、用量、密钥与租户、导出状态、工件文件。</li>
+<li>中英双语、按角色可见、零构建内嵌 UI——不调 CDN，不加载外部资源。</li>
+<li>审批、发密钥、导出诊断一键直达——日常运维不用拼 API。</li>
+</ul>
+
+<h2 id="compliance">合规与数据主权</h2>
+<ul>
+<li><strong>离线授权，零回传。</strong>License 是 Ed25519 签名的文件，本地校验。软件永不连接任何厂商服务器——Agent 流量和审计数据留在你的网络内。</li>
+<li><strong>计量只记聚合值。</strong>计量器只数 Agent 数量和日期。不含任务内容、事件负载、prompt 或任何个人数据。</li>
+<li><strong>优雅降级（D11）。</strong>License 过期只停管理面功能；开源数据面继续为你的 Agent 服务，不受影响。</li>
+<li><strong>可验证的续约。</strong>用量历史是哈希链导出文件——对账靠数学，不靠信任。</li>
+</ul>
+
+<h2 id="pricing">定价</h2>
+<p>按舰队规模（30 天窗口内的活跃 Agent 数）年订阅。所有付费档位功能相同；价格单位为人民币。</p>
+<table>
+    <tr><th>档位</th><th>舰队上限</th><th>年费</th></tr>
+    <tr><td>评估</td><td>≤ 10 个 Agent</td><td>免费，30 天，全功能</td></tr>
+    <tr><td>入门 Starter</td><td>≤ 25 个 Agent</td><td>¥1,200</td></tr>
+    <tr><td>专业 Pro</td><td>≤ 100 个 Agent</td><td>¥3,600</td></tr>
+    <tr><td>Scale</td><td>≤ 500 个 Agent</td><td>¥14,400</td></tr>
+    <tr><td>旗舰 Unlimited</td><td>不限</td><td>面议</td></tr>
+</table>
+<p>续约按用量历史记录的真实峰值对账——为你实际运行过的舰队付费。价格不含税。</p>
+
+<h2 id="get">获取企业版</h2>
+<ul>
+<li><strong>GitHub Discussions</strong>——提问、申请评估授权：<a href="https://github.com/agentium-lab/Janus/discussions" target="_blank">github.com/agentium-lab/Janus/discussions</a></li>
+<li><strong>微信</strong>——扫码或添加微信直接联系（卡片上有二维码）。</li>
+</ul>
+<div style="display:flex;gap:24px;flex-wrap:wrap;margin:16px 0;">
+    <div style="flex:1;min-width:260px;border:1px solid rgba(148,163,184,.25);border-radius:12px;padding:20px;">
+        <h3 style="margin-top:0;">GitHub Discussions</h3>
+        <p>公开频道——评估授权、部署问题、路线图反馈。</p>
+        <p><a class="btn" href="https://github.com/agentium-lab/Janus/discussions" target="_blank">打开 Discussions ↗</a></p>
+    </div>
+    <div style="flex:1;min-width:260px;border:1px solid rgba(148,163,184,.25);border-radius:12px;padding:20px;">
+        <h3 style="margin-top:0;">微信</h3>
+        <p id="wechat-contact">扫码添加，索取报价或评估授权。</p>
+        <p><img src="/assets/wechat-qr.png" alt="微信二维码" style="max-width:180px;" onerror="this.style.display='none';document.getElementById('wechat-contact').textContent+=' 微信联系方式即将上线——请先使用 GitHub Discussions。'"></p>
+    </div>
+</div>
+<p>以上功能均已在当前版本交付。开源 <a href="/zh/">Janus Core</a> 无论有无 license 都持续可用。</p>
+
+        </div>
+    </div>
+</div>
+
+<footer class="site-footer">
+    <div class="footer-inner">
+        <div class="footer-cols">
+            <div class="footer-col">
+                <h4>开始</h4>
+                <a href="/zh/docs/quickstart.html">快速开始</a>
+                <a href="/zh/docs/configuration.html">配置</a>
+                <a href="/zh/docs/deployment.html">部署</a>
+            </div>
+            <div class="footer-col">
+                <h4>文档</h4>
+                <a href="/zh/docs/concepts.html">概念</a>
+                <a href="/zh/docs/sdk.html">SDK 指南</a>
+                <a href="/docs/api.html">API 参考</a>
+            </div>
+            <div class="footer-col">
+                <h4>企业版</h4>
+                <a href="/zh/enterprise.html">概览</a>
+                <a href="/zh/enterprise.html#pricing">定价</a>
+                <a href="https://github.com/agentium-lab/Janus/discussions" target="_blank">Discussions</a>
+            </div>
+            <div class="footer-col">
+                <h4>场景</h4>
+                <a href="/scenarios/code-review.html">代码评审</a>
+                <a href="/scenarios/multi-agent.html">多 Agent</a>
+            </div>
+            <div class="footer-col">
+                <h4>社区</h4>
+                <a href="https://github.com/agentium-lab/Janus" target="_blank">GitHub</a>
+                <a href="/enterprise.html">English</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>Janus — 让 Agent 协作在生产环境中可靠、受治理、可审计、可恢复。</p>
+        </div>
+    </div>
+</footer>
+</body>
+</html>
